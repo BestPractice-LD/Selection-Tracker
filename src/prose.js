@@ -180,7 +180,7 @@ export function describe(row, now = new Date()) {
 
   // ---- Applications received / outcomes ----------------------------------
   if (/^no applicants/.test(s)) {
-    return out("closed", "No applicants", "No applications were received for this selection. The seat has been moved to the general pot.");
+    return out("closed", "No applicants", "No applications were received for this selection.");
   }
 
   if (/^re-?advert(?:ised)? closed|^re-?advert closed/.test(s)) {
