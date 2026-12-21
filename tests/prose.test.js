@@ -71,3 +71,8 @@ test("unknown status falls back safely", () => {
   assert.doesNotMatch(text(r), /Sam/);
   assert.equal(r.state, "other");
 });
+
+test("no applicants does not mention the general pot", () => {
+  const t = text(d("No applicants – general pot"));
+  assert.equal(t, "No applications were received for this selection.");
+});
