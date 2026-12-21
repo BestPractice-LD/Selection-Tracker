@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection tracker – Liberal Democrats</title>
+<meta name="description" content="Check the status of the Liberal Democrat parliamentary candidate selection in your constituency.">
+<style>
+  :root {
+    --amber: #faa61a;
+    --ink: #1d1d1b;
+    --muted: #5b5b57;
+    --line: #dcdcd6;
+    --paper: #faf9f5;
+    --focus: #1a5fb4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  header { background: var(--amber); }
+  header div, main, footer { max-width: 40rem; margin: 0 auto; padding: 0 1.25rem; }
+  header div { padding-top: 2rem; padding-bottom: 2rem; }
+  h1 { margin: 0 0 .5rem; font-size: 2rem; line-height: 1.15; }
+  header p { margin: 0; font-size: 1.05rem; }
+  main { padding-top: 2rem; padding-bottom: 2rem; }
+  label { display: block; font-weight: 700; margin-bottom: .4rem; }
+  .row { display: flex; gap: .5rem; }
+  input[type=search] {
+    flex: 1; min-width: 0; font: inherit; padding: .7rem .8rem;
+    border: 2px solid var(--ink); border-radius: 6px; background: #fff;
+  }
+  button {
+    font: inherit; font-weight: 700; padding: .7rem 1.2rem; cursor: pointer;
+    background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px;
+  }
+  button:hover { background: #000; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .hint { color: var(--muted); font-size: .9rem; margin: .4rem 0 0; }
+  #out { margin-top: 1.75rem; }
+  .card { background: #fff; border: 1px solid var(--line); border-left: 6px solid var(--amber); border-radius: 6px; padding: 1.25rem 1.4rem; }
+  .card h2 { margin: 0 0 .6rem; font-size: 1.35rem; }
+  .badge { display: inline-block; font-size: .85rem; font-weight: 700; padding: .1rem .6rem; border-radius: 99px; background: #eee; margin-bottom: .6rem; }
+  .badge.complete { background: #d6ecd2; }
+  .badge.open, .badge.readvertising, .badge.voting { background: #fde7b8; }
+  .badge.onhold, .badge.closed { background: #e6e6e1; }
+  .badge.scheduled { background: #dde8f7; }
+  .card p { margin: 0 0 .7rem; }
+  .suggest { list-style: none; padding: 0; margin: .75rem 0 0; }
+  .suggest li { margin-bottom: .4rem; }
+  .suggest button { background: #fff; color: var(--ink); border-color: var(--line); font-weight: 600; width: 100%; text-align: left; }
+  .suggest button:hover { border-color: var(--ink); background: #fff; }
+  .disclaimer { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+  .disclaimer a { color: inherit; }
+  footer { padding-bottom: 3rem; color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<header><div>
+  <h1>Selection tracker</h1>
+  <p>Find out where the parliamentary candidate selection in your constituency has got to.</p>
+</div></header>
+
+<main>
+  <form id="f" role="search">
+    <label for="q">Your constituency</label>
+    <div class="row">
+      <input id="q" name="q" type="search" autocomplete="off" required maxlength="100" placeholder="e.g. Central Devon">
+      <button type="submit">Search</button>
+    </div>
+    <p class="hint">Spelling and word order don’t need to be exact.</p>
+  </form>
+
+  <div id="out" aria-live="polite"></div>
+
+  <p class="disclaimer" id="footer-disclaimer">
+    If you have any questions regarding selections, please contact the candidates team at
+    <a href="mailto:candidates@libdems.org.uk">candidates@libdems.org.uk</a>.
+  </p>
+</main>
+
+<footer>Information is updated from the candidates team’s records every few minutes.</footer>
+
+<script>
+const form = document.getElementById("f");
+const input = document.getElementById("q");
+const out = document.getElementById("out");
+const footerDisclaimer = document.getElementById("footer-disclaimer");
+
+const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.forEach((k) => e.append(k));
+  return e;
+};
+
+function disclaimer() {
+  return el("p", { className: "disclaimer" },
+    "If you have any questions regarding selections, please contact the candidates team at ",
+    el("a", { href: "mailto:candidates@libdems.org.uk", textContent: "candidates@libdems.org.uk" }), ".");
+}
+
+function render(data) {
+  out.replaceChildren();
+  footerDisclaimer.hidden = true; // each result carries its own copy
+  if (data.result) {
+    const r = data.result;
+    const card = el("div", { className: "card" },
+      el("span", { className: "badge " + r.state, textContent: r.headline }),
+      el("h2", { textContent: r.constituency }),
+      ...r.paragraphs.map((p) => el("p", { textContent: p })),
+      disclaimer());
+    out.append(card);
+    return;
+  }
+  const card = el("div", { className: "card" });
+  if (data.suggestions && data.suggestions.length) {
+    card.append(el("h2", { textContent: "Did you mean…?" }));
+    const ul = el("ul", { className: "suggest" });
+    data.suggestions.forEach((name) => {
+      const b = el("button", { type: "button", textContent: name });
+      b.addEventListener("click", () => { input.value = name; run(name); });
+      ul.append(el("li", {}, b));
+    });
+    card.append(ul);
+  } else {
+    card.append(el("h2", { textContent: "No constituency found" }),
+      el("p", { textContent: "We couldn’t find a constituency matching that. Try a shorter name, or check the spelling." }));
+  }
+  card.append(disclaimer());
+  out.append(card);
+}
+
+function showError(msg) {
+  out.replaceChildren(el("div", { className: "card" }, el("p", { textContent: msg }), disclaimer()));
+}
+
+async function run(q) {
+  q = q.trim();
+  if (!q) return;
+  history.replaceState(null, "", "?q=" + encodeURIComponent(q));
+  out.replaceChildren(el("p", { textContent: "Searching…" }));
+  try {
+    const res = await fetch("/api/search?q=" + encodeURIComponent(q));
+    const data = await res.json();
+    if (!res.ok) return showError(data.error || "Something went wrong. Please try again.");
+    render(data);
+  } catch {
+    showError("Something went wrong. Please check your connection and try again.");
+  }
+}
+
+form.addEventListener("submit", (e) => { e.preventDefault(); run(input.value); });
+
+const initial = new URLSearchParams(location.search).get("q");
+if (initial) { input.value = initial; run(initial); }
+</script>
+</body>
+</html>
