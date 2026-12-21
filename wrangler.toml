@@ -1,0 +1,21 @@
+name = "selection-tracker"
+main = "src/worker.js"
+compatibility_date = "2026-01-01"
+
+# Static page in public/; only /api/* runs the Worker.
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[vars]
+# From the sheet URL: /spreadsheets/d/<SHEET_ID>/edit. GID is the
+# "England, Scotland and Wales" tab. The sheet must be shared as
+# "Anyone with the link → Viewer".
+SHEET_ID = "1zU6g_xlFKezDbJi2KtRx2GADhEP_UuzIupiydq7zwPY"
+SHEET_GID = "2036946404"
+
+# Used by `wrangler preview` (Cloudflare's build for pull-request branches).
+# Same public, read-only sheet as production.
+[previews.vars]
+SHEET_ID = "1zU6g_xlFKezDbJi2KtRx2GADhEP_UuzIupiydq7zwPY"
+SHEET_GID = "2036946404"
