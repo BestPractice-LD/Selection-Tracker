@@ -7,7 +7,7 @@ its Liberal Democrat parliamentary selection has got to.
   Progress" sheet, read through the script in `apps-script/Code.gs` (cached for 5 minutes; if Google
   is unreachable the last good copy is served). Only columns **B** constituency, **D** status,
   **E** year and **F** quarter leave the sheet.
-- **Setup:** paste the script into the sheet (Extensions → Apps Script), add a Script property
+- **Setup:** paste the script into a new project at script.google.com, add a Script property
   `KEY` with a long random value, and deploy as a web app (execute as *Me*, access *Anyone*).
   Save the web app address as the Worker secret `SHEET_URL` and the same value as `SHEET_KEY`.
   After editing the script, publish a new version of the deployment.
@@ -27,7 +27,7 @@ its Liberal Democrat parliamentary selection has got to.
 | `public/index.html` | the page (no build step) |
 | `src/worker.js`, `src/app.js` | Cloudflare Worker: `GET /api/search?q=` |
 | `src/sheet.js` | CSV fetch + parse |
-| `apps-script/Code.gs` | script in the sheet that serves the four columns |
+| `apps-script/Code.gs` | Apps Script that serves the four columns |
 | `src/match.js` | fuzzy constituency matching |
 | `src/prose.js` | status → prose |
 | `wrangler.toml` | Worker and assets config |
