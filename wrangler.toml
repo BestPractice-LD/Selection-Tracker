@@ -13,3 +13,9 @@ run_worker_first = ["/api/*"]
 # This copy must be shared as "Anyone with the link → Viewer".
 SHEET_ID = "1lfnPzg6HwhbYTUTZYtPZZdISFq4faJS_QkTbUqpAR9g"
 SHEET_GID = "0"
+
+# Used by `wrangler preview` (Cloudflare's build for pull-request branches).
+# Same public, read-only sheet as production.
+[previews.vars]
+SHEET_ID = "1lfnPzg6HwhbYTUTZYtPZZdISFq4faJS_QkTbUqpAR9g"
+SHEET_GID = "0"
