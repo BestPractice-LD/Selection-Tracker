@@ -27,7 +27,7 @@ function publicView(row, now) {
 }
 
 /**
- * Builds the request handler. `env` needs SHEET_ID and SHEET_GID.
+ * Builds the request handler. `env` needs SHEET_URL and SHEET_KEY.
  * Parsed rows are cached in memory for five minutes; if the sheet can't be
  * reached, the last good copy is served rather than an error.
  */
@@ -37,7 +37,7 @@ export function createHandler({ fetchImpl = fetch, now = () => new Date() } = {}
   async function load(env) {
     if (cache && Date.now() - cache.at < CACHE_MS) return cache.rows;
     try {
-      const rows = await fetchSelections(env.SHEET_ID, env.SHEET_GID, fetchImpl);
+      const rows = await fetchSelections(env.SHEET_URL, env.SHEET_KEY, fetchImpl);
       cache = { at: Date.now(), rows };
     } catch (err) {
       console.error("sheet load failed:", err.message);

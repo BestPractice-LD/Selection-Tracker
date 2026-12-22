@@ -7,15 +7,5 @@ compatibility_date = "2026-01-01"
 directory = "./public"
 run_worker_first = ["/api/*"]
 
-[vars]
-# A public-facing copy that pulls only constituency, status, year and quarter
-# (IMPORTRANGE) from the private "2024 – 2029 Selections Progress" sheet.
-# This copy must be shared as "Anyone with the link → Viewer".
-SHEET_ID = "1lfnPzg6HwhbYTUTZYtPZZdISFq4faJS_QkTbUqpAR9g"
-SHEET_GID = "0"
-
-# Used by `wrangler preview` (Cloudflare's build for pull-request branches).
-# Same public, read-only sheet as production.
-[previews.vars]
-SHEET_ID = "1lfnPzg6HwhbYTUTZYtPZZdISFq4faJS_QkTbUqpAR9g"
-SHEET_GID = "0"
+# The sheet is private. Set SHEET_URL (the Apps Script web app address) and
+# SHEET_KEY as secrets on the Worker; never put them in this file.

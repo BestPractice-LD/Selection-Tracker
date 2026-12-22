@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHandler } from "../src/app.js";
 
 const csv = readFileSync(new URL("./fixture.csv", import.meta.url), "utf8");
-const env = { SHEET_ID: "x", SHEET_GID: "1" };
+const env = { SHEET_URL: "https://script.google.com/macros/s/x/exec", SHEET_KEY: "test-key" };
 const now = () => new Date("2026-12-21T12:00:00Z");
 const okFetch = async () => new Response(csv);
 const get = (h, q) => h(new Request("https://t/api/search?q=" + encodeURIComponent(q)), env);

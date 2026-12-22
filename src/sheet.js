@@ -1,10 +1,6 @@
-// Reads the selections sheet (published as "Anyone with the link → Viewer")
-// through Google's CSV export and keeps only the four columns the public
-// page needs. Columns: B = constituency, D = status, E = year, F = quarter.
-
-export function csvUrl(sheetId, gid) {
-  return `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv&gid=${gid}`;
-}
+// Reads the private selections sheet through the Apps Script web app in
+// apps-script/Code.gs, which returns CSV holding only the four columns the
+// public page needs: B = constituency, D = status, E = year, F = quarter.
 
 /** Minimal RFC-4180 CSV parser (quoted fields, escaped quotes, CRLF). */
 export function parseCsv(text) {
@@ -45,7 +41,10 @@ const clean = (s) => (s ?? "").replace(/\s+/g, " ").trim();
 /** CSV text → [{ name, status, year, quarter }] (header row skipped). */
 export function rowsToSelections(csvText) {
   if (/^\s*<(!doctype|html)/i.test(csvText)) {
-    throw new Error("Got a web page instead of CSV: is the sheet shared with 'Anyone with the link'?");
+    throw new Error("Got a web page instead of CSV: is the script deployed with access 'Anyone'?");
+  }
+  if (csvText.trim() === "Forbidden") {
+    throw new Error("The script refused the key: SHEET_KEY must match its KEY property");
   }
   const out = [];
   for (const r of parseCsv(csvText).slice(1)) {
@@ -61,11 +60,11 @@ export function rowsToSelections(csvText) {
   return out;
 }
 
-export async function fetchSelections(sheetId, gid, fetchImpl = fetch) {
-  const res = await fetchImpl(csvUrl(sheetId, gid), {
-    redirect: "follow",
-    headers: { accept: "text/csv" },
-  });
+export async function fetchSelections(scriptUrl, key, fetchImpl = fetch) {
+  if (!scriptUrl || !key) throw new Error("SHEET_URL and SHEET_KEY secrets are not set");
+  const url = new URL(scriptUrl);
+  url.searchParams.set("key", key);
+  const res = await fetchImpl(url.toString(), { redirect: "follow" });
   if (!res.ok) throw new Error(`Sheet fetch failed: ${res.status}`);
   return rowsToSelections(await res.text());
 }
