@@ -9,3 +9,7 @@ run_worker_first = ["/api/*"]
 
 # The sheet is private. Set SHEET_URL (the Apps Script web app address) and
 # SHEET_KEY as secrets on the Worker; never put them in this file.
+
+# Keeps `wrangler preview` (pull-request builds) configured. Previews have no
+# SHEET_URL / SHEET_KEY unless those are set for previews separately.
+[previews.vars]
