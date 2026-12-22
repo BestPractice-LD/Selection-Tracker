@@ -3,11 +3,12 @@
 A public page where people look up a constituency and see, in plain English, where
 its Liberal Democrat parliamentary selection has got to.
 
-- **Data:** the *England, Scotland and Wales* tab of the "2024 – 2029 Selections Progress"
-  Google Sheet, read live through its CSV export (cached for 5 minutes; if Google is
-  unreachable the last good copy is served). Columns used: **B** constituency, **D** status,
-  **E** year, **F** quarter. Nothing else (ROs, EBAs, tiers) ever leaves the Worker.
-- **Sheet sharing:** must stay "Anyone with the link → Viewer".
+- **Data:** a public-facing Google Sheet that uses `IMPORTRANGE` to copy four columns from the
+  *England, Scotland and Wales* tab of the private "2024 – 2029 Selections Progress" sheet, read
+  through its CSV export (cached for 5 minutes; if Google is unreachable the last good copy is
+  served). Columns used: **B** constituency, **D** status, **E** year, **F** quarter.
+- **Sheet sharing:** the copy must stay "Anyone with the link → Viewer"; the original stays private.
+  Status notes are readable as written in the copy, so keep names and sensitive detail out of them.
 - **Search:** forgiving of word order, case, punctuation, `&`/`and`, accents, St/Saint and small typos
   (`devon central` → Central Devon). Unclear queries return a "Did you mean…?" list.
 - **Wording:** `src/prose.js` turns the shorthand status notes into sentences. Internal detail
