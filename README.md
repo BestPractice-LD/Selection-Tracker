@@ -3,11 +3,14 @@
 A public page where people look up a constituency and see, in plain English, where
 its Liberal Democrat parliamentary selection has got to.
 
-- **Data:** the *England, Scotland and Wales* tab of the "2024 – 2029 Selections Progress"
-  Google Sheet, read live through its CSV export (cached for 5 minutes; if Google is
-  unreachable the last good copy is served). Columns used: **B** constituency, **D** status,
-  **E** year, **F** quarter. Nothing else (ROs, EBAs, tiers) ever leaves the Worker.
-- **Sheet sharing:** must stay "Anyone with the link → Viewer".
+- **Data:** the *England, Scotland and Wales* tab of the private "2024 – 2029 Selections
+  Progress" sheet, read through the script in `apps-script/Code.gs` (cached for 5 minutes; if Google
+  is unreachable the last good copy is served). Only columns **B** constituency, **D** status,
+  **E** year and **F** quarter leave the sheet.
+- **Setup:** paste the script into a new project at script.google.com, add a Script property
+  `KEY` with a long random value, and deploy as a web app (execute as *Me*, access *Anyone*).
+  Save the web app address as the Worker secret `SHEET_URL` and the same value as `SHEET_KEY`.
+  After editing the script, publish a new version of the deployment.
 - **Search:** forgiving of word order, case, punctuation, `&`/`and`, accents, St/Saint and small typos
   (`devon central` → Central Devon). Unclear queries return a "Did you mean…?" list.
 - **Wording:** `src/prose.js` turns the shorthand status notes into sentences. Internal detail
@@ -24,9 +27,10 @@ its Liberal Democrat parliamentary selection has got to.
 | `public/index.html` | the page (no build step) |
 | `src/worker.js`, `src/app.js` | Cloudflare Worker: `GET /api/search?q=` |
 | `src/sheet.js` | CSV fetch + parse |
+| `apps-script/Code.gs` | Apps Script that serves the four columns |
 | `src/match.js` | fuzzy constituency matching |
 | `src/prose.js` | status → prose |
-| `wrangler.toml` | sheet ID / tab GID, assets config |
+| `wrangler.toml` | Worker and assets config |
 
 ## Develop / deploy
 
@@ -37,4 +41,4 @@ npm run dev       # local Worker + page
 npm run deploy    # wrangler deploy (needs Cloudflare login)
 ```
 
-Changing the sheet tab or file: edit `SHEET_ID` / `SHEET_GID` in `wrangler.toml`.
+Changing the sheet tab: edit `TAB` in `apps-script/Code.gs`.

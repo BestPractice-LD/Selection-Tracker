@@ -7,15 +7,9 @@ compatibility_date = "2026-01-01"
 directory = "./public"
 run_worker_first = ["/api/*"]
 
-[vars]
-# From the sheet URL: /spreadsheets/d/<SHEET_ID>/edit. GID is the
-# "England, Scotland and Wales" tab. The sheet must be shared as
-# "Anyone with the link → Viewer".
-SHEET_ID = "1zU6g_xlFKezDbJi2KtRx2GADhEP_UuzIupiydq7zwPY"
-SHEET_GID = "2036946404"
+# The sheet is private. Set SHEET_URL (the Apps Script web app address) and
+# SHEET_KEY as secrets on the Worker; never put them in this file.
 
-# Used by `wrangler preview` (Cloudflare's build for pull-request branches).
-# Same public, read-only sheet as production.
+# Keeps `wrangler preview` (pull-request builds) configured. Previews have no
+# SHEET_URL / SHEET_KEY unless those are set for previews separately.
 [previews.vars]
-SHEET_ID = "1zU6g_xlFKezDbJi2KtRx2GADhEP_UuzIupiydq7zwPY"
-SHEET_GID = "2036946404"
